@@ -27,7 +27,16 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required',
+            'category' => 'required',
+            'tags' => 'required|array',
+        ]);
+
+        $post = Post::create($validated);
+
+        return response()->json($post, 201);
     }
 
     /**
@@ -49,8 +58,10 @@ class PostController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Post $post)
     {
-        //
+        $post->delete();
+
+        return response()->noContent();
     }
 }

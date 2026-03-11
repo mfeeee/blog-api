@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
@@ -9,9 +10,16 @@ class PostController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $term = $request->query('term');
+
+        $posts = Post::when($term, function ($query, $term) {
+            return $query->where('title', 'like', "%{$term}%")->orWhere('content', 'like', "%{$term}%")->orWhere('category', 'like', "%{$term}%");
+        })->get();
+
+        return response()->json($posts);
+
     }
 
     /**
